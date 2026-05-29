@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Evvy Nail 美甲預約</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* --- 核心主題色 --- */
+      /* 深巧克力棕色 */
+      --bg-chocolate: #412a22; 
+      
+      /* 奶黃色 (波點、選取按鈕、強調文字) */
+      --bg-milky-yellow: #f0e4c6;
+      
+      /* 實色奶茶棕 (未選取按鈕) */
+      --bg-milktea-brown: #bdae9f; 
+      
+      /* --- 文字色系 --- */
+      /* 深色文字 (用於卡片、按鈕內部) */
+      --text-dark-title: #2a2723;
+      --text-dark-main: #423d38;
+      --text-dark-muted: #5e574f;
+      
+      /* 亮色文字 (用於外部說明文字) */
+      --text-light-title: #f0e4c6; 
+      --text-light-main: #e8dfd3;
+      --text-light-muted: #c4b9a7;
+    }
+
+    body {
+      font-family: 'Noto Serif TC', 'さつき源代明朝', serif;
+      background-color: var(--bg-chocolate);
+      
+      /* 透過雙重徑向漸層與位置偏移，創造出菱形/交錯式排列的波點 */
+      background-image: 
+        radial-gradient(var(--bg-milky-yellow) 3.5px, transparent 4px),
+        radial-gradient(var(--bg-milky-yellow) 3.5px, transparent 4px);
+      /* 波點間距 80px，使其更稀疏 */
+      background-size: 80px 80px;
+      /* 第二組波點偏移一半的尺寸 (40px)，形成菱形錯落感 */
+      background-position: 0 0, 40px 40px; 
+      
+      color: var(--text-light-main);
+      margin: 0;
+      padding: 0 0 100px 0;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* =========================================
+       1. 外部排版與深色背景適應
+       ========================================= */
+    h2, h3, .section-title, .main-title { 
+      font-weight: 900; 
+      color: var(--text-light-title); 
+    }
+
+    /* 頂部店名：超亮泛光效果 */
+    h1 {
+      text-align: center;
+      font-size: 40px; 
+      font-weight: 900;
+      letter-spacing: 4px;
+      margin-top: 10px;
+      margin-bottom: 25px;
+      user-select: none;
+      cursor: pointer;
+      color: #fff2e0; 
+      
+      text-shadow: 
+        0 0 10px rgba(255, 242, 224, 0.8), 
+        0 0 20px rgba(217, 197, 178, 0.6), 
+        0 0 35px rgba(217, 197, 178, 0.4), 
+        2px 3px 6px rgba(0, 0, 0, 0.8);    
+    }
+
+    /* 區塊標題 (加上深色陰影與波點做區分) */
+    .section-title {
+      font-size: 18px;
+      border-bottom: 1px solid rgba(240, 228, 198, 0.25);
+      padding-bottom: 4px;
+      margin-top: 30px;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+      text-shadow: 
+        1px 1px 3px rgba(0, 0, 0, 0.9), 
+        2px 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    /* 提示小語 */
+    .action-hint {
+      text-align: center;
+      font-size: 14px;
+      color: var(--bg-milky-yellow);
+      background: rgba(240, 228, 198, 0.1);
+      border: 1px dashed rgba(240, 228, 198, 0.4);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    }
+
+    /* 外部備註文字 */
+    .remark-text {
+      font-weight: 400;
+      font-size: 14px;
+      color: var(--text-light-muted);
+      background: rgba(240, 228, 198, 0.1); 
+      padding: 12px;
+      border-left: 3px solid var(--bg-milky-yellow);
+      margin-top: 15px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .center-box {
+      text-align: center;
+      padding: 15px;
+      margin: 20px 0;
+    }
+
+    /* =========================================
+       2. 頂部分頁導覽
+       ========================================= */
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+      border-bottom: 1px solid rgba(240, 228, 198, 0.25); 
+    }
+    .tabs-nav::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      white-space: nowrap;
+      padding: 8px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'XiangCui KeSong', '香萃刻宋', 'Noto Serif TC', serif;
+    }
+
+    /* 特別標示的分頁按鈕：更亮、文字更深 */
+    .tab-btn.special-tab {
+      background-color: #d1c1b1; 
+      color: #1a1714;
+      font-weight: 900; 
+      box-shadow: 0 0 6px rgba(240, 228, 198, 0.3); 
+    }
+
+    /* =========================================
+       3. 卡片、按鈕與點選狀態 (內部強制為深色字)
+       ========================================= */
+    .glass-item {
+      background-color: var(--bg-milktea-brown); 
+      border: 1px solid transparent; 
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      color: var(--text-dark-main);
+    }
+    .glass-item .item-name, .glass-item strong, .tab-btn { 
+      font-weight: 600; 
+      color: var(--text-dark-title); 
+    }
+    .glass-item .item-price, .glass-item .desc-text { 
+      font-weight: 400; 
+      color: var(--text-dark-muted); 
+    }
+
+    /* 點選後：背景改為奶黃色，並帶有微光澤白框 */
+    .glass-item.selected, .glass-item.active {
+      border: 1px solid #fff; 
+      background-color: var(--bg-milky-yellow); 
+      box-shadow: 0 4px 12px rgba(240, 228, 198, 0.25); 
+    }
+
+    /* =========================================
+       4. 排版與資訊方塊
+       ========================================= */
+    .tab-content { display: none; animation: fadeIn 0.35s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 全面採用一條龍整齊垂直排版 */
+    .list-layout { display: flex; flex-direction: column; gap: 12px; }
+    
+    .list-item { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .item-info { display: flex; flex-direction: column; text-align: left; }
+    .item-price { font-size: 14px; margin-top: 2px; }
+
+    /* 加減計數器按鈕 */
+    .counter-wrapper { display: flex; align-items: center; gap: 12px; }
+    .btn-step {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      font-size: 16px;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .btn-step:active {
+      background-color: #fff;
+      border-color: var(--bg-milky-yellow);
+    }
+
+    /* 資訊說明方塊 (實色奶茶棕) */
+    .info-block {
+      background-color: var(--bg-milktea-brown); 
+      border: 1px solid rgba(42,39,35,0.08);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      color: var(--text-dark-main);
+    }
+    .info-block h3 {
+      font-size: 17px; margin-top: 0; margin-bottom: 12px;
+      border-bottom: 1px dashed rgba(42,39,35,0.2); padding-bottom: 6px;
+      color: var(--text-dark-title);
+    }
+    .info-block p, .info-block li { font-size: 15px; margin-bottom: 10px; }
+    .info-block ul { margin: 0; padding-left: 20px; }
+    .info-block strong { color: var(--text-dark-title); }
+    .info-block .desc-text { color: var(--text-dark-muted); }
+
+    /* =========================================
+       5. 底部固定列
+       ========================================= */
+    .footer-bar {
+      position: fixed;
+      bottom: 0; left: 0; width: 100%;
+      background: #342019; 
+      border-top: 1px solid rgba(240, 228, 198, 0.15);
+      padding: 16px 20px;
+      box-sizing: border-box;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 100;
+    }
+    .total-label { font-size: 16px; color: var(--text-light-main); }
+    .total-label span {
+      font-size: 22px; font-weight: 600;
+      color: var(--bg-milky-yellow); margin-left: 2px;
+    }
+    
+    /* 一鍵複製按鈕 */
+    .btn-action {
+      background-color: var(--bg-milky-yellow);
+      border: 1px solid rgba(42,39,35,0.15);
+      color: var(--text-dark-title);
+      padding: 10px 22px;
+      border-radius: 24px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-action:active {
+      background-color: #fff;
+    }
+
+    /* 隱藏後台面板 */
+    #hidden-admin {
+      display: none;
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--bg-chocolate);
+      color: var(--text-light-main);
+      z-index: 999; overflow-y: auto; padding: 24px; box-sizing: border-box;
+    }
+    #hidden-admin h2 { color: var(--text-light-title); }
+    #hidden-admin p { color: var(--text-light-muted); }
+    .admin-group { margin-bottom: 20px; background: rgba(255,255,255,0.1); padding: 16px; border-radius: 8px; }
+    .admin-group h3 { color: var(--text-light-title); border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 6px; margin-bottom: 12px;}
+    .admin-item-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; }
+    .admin-item-row input { padding: 6px; border: 1px solid rgba(42,39,35,0.3); border-radius: 4px; font-family: inherit; background: rgba(255,255,255,0.9); color: var(--text-dark-main); }
+    .btn-admin-opt { background: var(--bg-milky-yellow); color: var(--text-dark-title); border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-family: inherit; margin-top: 8px; font-weight: bold;}
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 id="store-title">Evvy.Nail</h1>
+
+    <div class="tabs-nav">
+      <button class="glass-item tab-btn active" onclick="navigateTab('page-prices', this)">價目表</button>
+      <button class="glass-item tab-btn special-tab" onclick="navigateTab('page-special', this)">ʚ特別項目ɞ</button>
+      <button class="glass-item tab-btn" onclick="navigateTab('page-mystery', this)">盲盒價目</button>
+      <button class="glass-item tab-btn" onclick="navigateTab('page-booking', this)">預約須知</button>
+      <button class="glass-item tab-btn" onclick="navigateTab('page-care', this)">術後照護</button>
+    </div>
+
+    <div id="page-prices" class="tab-content active">
+      <div id="text-action-hint" class="action-hint"></div>
+
+      <div class="section-title">✦ 基礎項目 (單選)</div>
+      <div id="container-basic" class="list-layout"></div>
+
+      <div class="section-title">✦ 護理與卸甲</div>
+      <div id="container-care" class="list-layout"></div>
+
+      <div class="section-title">✦ 延甲服務</div>
+      <div id="container-extension" class="list-layout"></div>
+      
+      <div id="text-price-remark" class="remark-text"></div>
+    </div>
+
+    <div id="page-special" class="tab-content">
+      <div class="info-block" style="text-align: center; border: 1px dashed rgba(240, 228, 198, 0.6); background-color: #342019; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+        <p id="text-special-quote" class="item-name" style="font-size: 16px; margin-bottom: 4px; color: var(--text-light-title); white-space: pre-wrap;"></p>
+        <p id="text-special-badge" style="font-size: 14.5px; margin-bottom: 6px; color: var(--bg-milky-yellow); font-weight: 600; letter-spacing: 0.5px; white-space: pre-wrap;"></p>
+        <p id="text-special-desc" class="desc-text" style="font-size: 14px; margin-bottom: 0; color: var(--text-light-main); white-space: pre-wrap;"></p>
+        <div id="text-special-footer" style="font-size: 15px; font-weight: 900; color: var(--bg-milky-yellow); margin-top: 12px; letter-spacing: 1px; text-shadow: 0 0 5px rgba(240, 228, 198, 0.5); white-space: pre-wrap;"></div>
+      </div>
+
+      <div class="section-title">特別款式選擇 (單選)</div>
+      <div id="container-special" class="list-layout"></div>
+    </div>
+
+    <div id="page-mystery" class="tab-content">
+      <div class="info-block">
+        <p id="text-mystery-quote" class="item-name" style="text-align: center; font-size: 16px; margin-bottom: 4px; white-space: pre-wrap;"></p>
+      </div>
+
+      <div class="section-title">盲盒款式選擇 (單選)</div>
+      <div id="container-mystery" class="list-layout"></div>
+
+      <div id="text-mystery-remark" class="remark-text" style="white-space: pre-wrap;"></div>
+    </div>
+
+    <div id="page-booking" class="tab-content">
+      <div class="center-box glass-item" style="cursor: default;">
+        <span id="text-booking-title" class="item-name" style="font-size: 17px;"></span><br>
+        <span id="text-booking-line" class="item-price" style="font-size: 16px; letter-spacing: 0.5px;"></span><br>
+        <span id="text-booking-note" class="desc-text" style="font-size: 14px;"></span>
+      </div>
+
+      <div class="info-block">
+        <h3 id="text-booking-rules-title"></h3>
+        <div id="text-booking-rules-content" style="white-space: pre-wrap; font-size: 15px;"></div>
+      </div>
+
+      <div class="info-block">
+        <h3>✦ 施作時間參考</h3>
+        <div id="text-booking-time-content" style="white-space: pre-wrap; font-size: 15px;"></div>
+      </div>
+    </div>
+
+    <div id="page-care" class="tab-content">
+      <div class="info-block">
+        <h3>✦ 保固服務</h3>
+        <div id="text-care-warranty-content" style="white-space: pre-wrap; font-size: 15px;"></div>
+      </div>
+
+      <div class="info-block">
+        <h3>✦ 照護重點</h3>
+        <div id="text-care-points-content" style="white-space: pre-wrap; font-size: 15px;"></div>
+      </div>
+
+      <div class="info-block" style="text-align: center; border: 1px dashed var(--bg-milky-yellow); background-color: var(--bg-milky-yellow);">
+        <h3 id="text-care-reward-title" style="border: none; margin-bottom: 5px;"></h3>
+        <p id="text-care-reward-content" class="item-name" style="margin-bottom: 0; white-space: pre-wrap;"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="total-label">預估總計: <span>$<span id="text-total-amount">0</span></span></div>
+    <button class="btn-action" onclick="generateAndCopyText()">一鍵複製</button>
+  </div>
+
+  <div id="hidden-admin">
+    <h2>後台數據與全面文案管理</h2>
+    <p>編輯項目與大段說明文案，修改後將即時儲存於此瀏覽器中。</p>
+    <div id="admin-editor-root"></div>
+    <div style="margin-top: 30px; display: flex; gap: 10px;">
+      <button class="btn-admin-opt" onclick="executeAdminSave()">儲存變更</button>
+      <button class="btn-admin-opt" style="background: rgba(255,255,255,0.2); color: #fff;" onclick="hideAdminPanel()">關閉</button>
+      <button class="btn-admin-opt" style="background: #a33; color: #fff;" onclick="executeResetDefault()">還原最初設定</button>
+    </div>
+  </div>
+
+  <script>
+    function navigateTab(targetId, btnRef) {
+      document.querySelectorAll('.tab-content').forEach(page => page.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'selected'));
+      
+      document.getElementById(targetId).classList.add('active');
+      btnRef.classList.add('active', 'selected');
+    }
+
+    // 包含大段固定文案與標籤說明的完整核心資料結構
+    const initialConfig = {
+      basic: [
+        { id: 'b1', name: '單色美甲 / 貓眼 / 璀璨', price: 750, label: '' },
+        { id: 'b2', name: '跳色美甲 (可跳2色)', price: 850, label: '' },
+        { id: 'b3', name: '法式 / 漸變', price: 1000, label: '' },
+        { id: 'b4', name: '造型設計款(傳圖報價)', price: 1200, label: '手繪/立體/鏡面/水彩/貼鑽' }
+      ],
+      special: [
+        { id: 's1', name: '不指定隨意發揮款', price: 1400, label: '極致精緻自由發揮' }
+      ],
+      mystery: [
+        { id: 'm1', name: '基礎盲盒', price: 900, label: '幾指貓眼或單色，搭配簡約造型，適合喜歡低調質感的你。' },
+        { id: 'm2', name: '進階盲盒', price: 1300, label: '常見小紅書、日韓風格首選款式！隨機附贈鑽飾晶石。' },
+        { id: 'm3', name: '高級盲盒', price: 1600, label: '適合 Cosplay、痛甲、應援甲、舞台妝造。華麗度滿分。' }
+      ],
+      care: [
+        { id: 'c1', name: '手部保養', price: 400, type: 'toggle', label: '含銼型前置處理 + 手部按摩' },
+        { id: 'c2', name: '本店作品卸甲', price: 200, type: 'radio', group: 'removal', label: '' },
+        { id: 'c3', name: '他店卸甲 / 卸甲不續作', price: 400, type: 'radio', group: 'removal', label: '' }
+      ],
+      extension: [
+        { id: 'x1', name: '甲片全延', price: 800, type: 'radio', group: 'ext_full', label: '' },
+        { id: 'x2', name: '凝膠全延', price: 1100, type: 'radio', group: 'ext_full', label: '' },
+        { id: 'x3', name: '甲片延長', price: 90, type: 'counter', unit: '指', label: '' },
+        { id: 'x4', name: '凝膠延長', price: 100, type: 'counter', unit: '指', label: '' }
+      ],
+      // 全新大段固定文案獨立結構
+      textBlocks: {
+        actionHint: "💡 可直接點選項目並複製 方便提前預約噢!",
+        priceRemark: "• 凝膠延甲需本甲長度 > 3mm，過度延長可能造成斷甲。",
+        specialQuote: "“保證給妳最漂亮！給想款式困難\n又想要超精緻爪子的寶寶”",
+        specialBadge: "✨ 比進階盲盒更精緻!只多一百! ✨",
+        specialDesc: "把手交給我，給你時下流行的/顯手白手美的 超級自由發揮",
+        specialFooter: "♡ 物超所值捏 ♡",
+        mysteryQuote: "“可提前許願顏色系、風格、元素。\n每次設計皆不重複，充滿驚喜。”",
+        mysteryRemark: "特殊造型（雕花/流麻/精緻手繪）可提前許願。\n盲盒系列恕不另外打折。",
+        bookingTitle: "LINE 預約",
+        bookingLine: "@392xahjm",
+        bookingNote: "或私訊小盒子",
+        bookingRulesTitle: "✦ 預約規範",
+        bookingRulesContent: "• 完全預約制\n個人工作室，為維護品質請準時抵達。\n• 攜伴限制\n可攜伴（限一名），空間有限請見諒。\n• 夜間加成\n19:00 後預約，加收 $200 夜間服務費。\n• 取消政策\n如需取消或改期，請務必提前通知。",
+        bookingTimeContent: "• 單色：約2-2.5小時\n• 造型：約3-4小時\n• 延甲：需額外多 1小時\n\n• 施作前會進行評估及建議，如遇工作室公休會提前告知。",
+        careWarrantyContent: "美甲若有非人為因素之斑駁、脫落等情況，5日內皆可免費修補。\n（超過5日，一指補甲費用 $50）",
+        carePointsContent: "1. 不可徒手剝除\n如需卸甲請預約卸甲服務，直接剝除凝膠會嚴重造成甲面分層與損傷。\n2. 避開油水環境\n長時間浸泡熱水、海水或接觸油類產品，可能會縮短凝膠壽命。\n3. 指尖使用習慣\n請改用指腹做事，避免用指尖摳東西（如開易開罐）。",
+        careRewardTitle: "♡ 老客回饋 ♡",
+        careRewardContent: "將本店推薦親友來消費\n您下次來店可享 8折 優惠"
+      }
+    };
+
+    let appMenuData = JSON.parse(localStorage.getItem('evvyNailMenuV5')) || initialConfig;
+    
+    // 安全檢測：若舊緩存沒有 textBlocks 則無縫注入預設值
+    if (!appMenuData.textBlocks) {
+      appMenuData.textBlocks = JSON.parse(JSON.stringify(initialConfig.textBlocks));
+    }
+
+    let activeSelection = {
+      basic: null, special: null, mystery: null, removal: null, extFull: null, careToggle: false, counters: { x3: 0, x4: 0 }
+    };
+
+    function refreshView() {
+      renderBasicGroup();
+      renderSpecialGroup(); 
+      renderMysteryGroup();
+      renderCareGroup();
+      renderExtensionGroup();
+      renderTextBlocks(); // 執行大段固定文案動態渲染
+      calculateTotalSum();
+    }
+
+    // 1. 渲染基礎項目
+    function renderBasicGroup() {
+      const root = document.getElementById('container-basic');
+      root.innerHTML = '';
+      appMenuData.basic.forEach(item => {
+        const div = document.createElement('div');
+        div.className = `glass-item list-item ${activeSelection.basic?.id === item.id ? 'selected' : ''}`;
+        div.innerHTML = `
+          <div class="item-info">
+            <span class="item-name">${item.name}</span>
+            ${item.label ? `<span class="desc-text" style="font-size:13px;">${item.label}</span>` : ''}
+          </div>
+          <span class="item-price">$${item.price}${item.id==='b4'?'+':''}</span>
+        `;
+        div.onclick = () => {
+          activeSelection.basic = activeSelection.basic?.id === item.id ? null : item;
+          if (activeSelection.basic) { activeSelection.mystery = null; activeSelection.special = null; }
+          refreshView();
+        };
+        root.appendChild(div);
+      });
+    }
+
+    // 2. 渲染特別項目
+    function renderSpecialGroup() {
+      const root = document.getElementById('container-special');
+      root.innerHTML = '';
+      appMenuData.special.forEach(item => {
+        const isSelected = activeSelection.special?.id === item.id;
+        const div = document.createElement('div');
+        div.className = `glass-item list-item ${isSelected ? 'selected' : ''}`;
+        div.innerHTML = `
+          <div class="item-info">
+            <span class="item-name">${item.name}</span>
+            ${item.label ? `<span class="desc-text" style="font-size:13px;">${item.label}</span>` : ''}
+          </div>
+          <span class="item-price" style="font-weight: 600;">$${item.price}</span>
+        `;
+        div.onclick = () => {
+          activeSelection.special = activeSelection.special?.id === item.id ? null : item;
+          if (activeSelection.special) { activeSelection.basic = null; activeSelection.mystery = null; }
+          refreshView();
+        };
+        root.appendChild(div);
+      });
+    }
+
+    // 3. 渲染盲盒項目
+    function renderMysteryGroup() {
+      const root = document.getElementById('container-mystery');
+      root.innerHTML = '';
+      appMenuData.mystery.forEach(item => {
+        const isSelected = activeSelection.mystery?.id === item.id;
+        const div = document.createElement('div');
+        div.className = `glass-item list-item ${isSelected ? 'selected' : ''}`;
+        div.style.alignItems = 'flex-start';
+        div.innerHTML = `
+          <div class="item-info" style="max-width: 80%;">
+            <span class="item-name" style="font-size:16px;">${item.name}</span>
+            ${item.label ? `<span class="desc-text" style="font-size:13px; margin-top:4px; line-height:1.4;">${item.label}</span>` : ''}
+          </div>
+          <span class="item-price" style="font-size:16px;">$${item.price}</span>
+        `;
+        div.onclick = () => {
+          activeSelection.mystery = activeSelection.mystery?.id === item.id ? null : item;
+          if (activeSelection.mystery) { activeSelection.basic = null; activeSelection.special = null; }
+          refreshView();
+        };
+        root.appendChild(div);
+      });
+    }
+
+    // 4. 渲染護理與卸甲
+    function renderCareGroup() {
+      const root = document.getElementById('container-care');
+      root.innerHTML = '';
+      appMenuData.care.forEach(item => {
+        const div = document.createElement('div');
+        const isSelected = item.type === 'toggle' ? activeSelection.careToggle : activeSelection.removal?.id === item.id;
+        div.className = `glass-item list-item ${isSelected ? 'selected' : ''}`;
+        
+        div.innerHTML = `
+          <div class="item-info">
+            <span class="item-name">${item.name}</span>
+            ${item.label ? `<span class="desc-text" style="font-size:13px;">${item.label}</span>` : ''}
+          </div>
+          <span class="item-price">$${item.price}</span>
+        `;
+        
+        div.onclick = () => {
+          if (item.type === 'toggle') activeSelection.careToggle = !activeSelection.careToggle;
+          else activeSelection.removal = activeSelection.removal?.id === item.id ? null : item;
+          refreshView();
+        };
+        root.appendChild(div);
+      });
+    }
+
+    // 5. 渲染延甲服務
+    function renderExtensionGroup() {
+      const root = document.getElementById('container-extension');
+      root.innerHTML = '';
+      appMenuData.extension.forEach(item => {
+        const div = document.createElement('div');
+        
+        if (item.type === 'radio') {
+          const isSelected = activeSelection.extFull?.id === item.id;
+          div.className = `glass-item list-item ${isSelected ? 'selected' : ''}`;
+          div.innerHTML = `
+            <span class="item-name">${item.name}</span>
+            <span class="item-price">$${item.price}</span>
+          `;
+          div.onclick = () => {
+            activeSelection.extFull = activeSelection.extFull?.id === item.id ? null : item;
+            refreshView();
+          };
+        } else {
+          div.className = 'glass-item list-item';
+          div.style.cursor = 'default';
+          const count = activeSelection.counters[item.id] || 0;
+          div.innerHTML = `
+            <div class="item-info">
+              <span class="item-name">${item.name}</span>
+              <span class="item-price">$${item.price} / ${item.unit}</span>
+            </div>
+            <div class="counter-wrapper">
+              <button class="glass-item btn-step" onclick="adjustCounter('${item.id}', -1); event.stopPropagation();">-</button>
+              <span class="item-name" style="font-size:16px; min-width:16px; text-align:center;">${count}</span>
+              <button class="glass-item btn-step" onclick="adjustCounter('${item.id}', 1); event.stopPropagation();">+</button>
+            </div>
+          `;
+        }
+        root.appendChild(div);
+      });
+    }
+
+    // 6. 核心功能：大段固定說明文案動態賦值
+    function renderTextBlocks() {
+      const t = appMenuData.textBlocks;
+      document.getElementById('text-action-hint').textContent = t.actionHint;
+      document.getElementById('text-price-remark').textContent = t.priceRemark;
+      document.getElementById('text-special-quote').textContent = t.specialQuote;
+      document.getElementById('text-special-badge').textContent = t.specialBadge;
+      document.getElementById('text-special-desc').textContent = t.specialDesc;
+      document.getElementById('text-special-footer').textContent = t.specialFooter;
+      document.getElementById('text-mystery-quote').textContent = t.mysteryQuote;
+      document.getElementById('text-mystery-remark').textContent = t.mysteryRemark;
+      document.getElementById('text-booking-title').textContent = t.bookingTitle;
+      document.getElementById('text-booking-line').textContent = t.bookingLine;
+      document.getElementById('text-booking-note').textContent = t.bookingNote;
+      document.getElementById('text-booking-rules-title').textContent = t.bookingRulesTitle;
+      document.getElementById('text-booking-rules-content').textContent = t.bookingRulesContent;
+      document.getElementById('text-booking-time-content').textContent = t.bookingTimeContent;
+      document.getElementById('text-care-warranty-content').textContent = t.careWarrantyContent;
+      document.getElementById('text-care-points-content').textContent = t.carePointsContent;
+      document.getElementById('text-care-reward-title').textContent = t.careRewardTitle;
+      document.getElementById('text-care-reward-content').textContent = t.careRewardContent;
+    }
+
+    function adjustCounter(id, delta) {
+      let current = activeSelection.counters[id] || 0;
+      current = Math.max(0, current + delta);
+      activeSelection.counters[id] = current;
+      refreshView();
+    }
+
+    function calculateTotalSum() {
+      let grandTotal = 0;
+      if (activeSelection.basic) grandTotal += activeSelection.basic.price;
+      if (activeSelection.special) grandTotal += activeSelection.special.price; 
+      if (activeSelection.mystery) grandTotal += activeSelection.mystery.price;
+      if (activeSelection.careToggle) {
+        const careItem = appMenuData.care.find(i => i.id === 'c1');
+        if (careItem) grandTotal += careItem.price;
+      }
+      if (activeSelection.removal) grandTotal += activeSelection.removal.price;
+      if (activeSelection.extFull) grandTotal += activeSelection.extFull.price;
+      
+      appMenuData.extension.forEach(item => {
+        if (item.type === 'counter') {
+          const qty = activeSelection.counters[item.id] || 0;
+          grandTotal += qty * item.price;
+        }
+      });
+      document.getElementById('text-total-amount').innerText = grandTotal;
+      return grandTotal;
+    }
+
+    function generateAndCopyText() {
+      const sum = calculateTotalSum();
+      if (sum === 0) {
+        alert("請先選擇服務項目再進行複製操作。");
+        return;
+      }
+      let textOutput = "【Evvy Nail 預約項目明細】\n";
+      
+      if (activeSelection.basic) textOutput += `▪ 主服務：${activeSelection.basic.name} $${activeSelection.basic.price}\n`;
+      if (activeSelection.special) textOutput += `▪ 特別款：${activeSelection.special.name} $${activeSelection.special.price}\n`;
+      if (activeSelection.mystery) textOutput += `▪ 盲盒系列：${activeSelection.mystery.name} $${activeSelection.mystery.price}\n`;
+      
+      if (activeSelection.careToggle) {
+        const item = appMenuData.care.find(i => i.id === 'c1');
+        textOutput += `▪ 護理加購：${item.name} $${item.price}\n`;
+      }
+      if (activeSelection.removal) textOutput += `▪ 卸甲服務：${activeSelection.removal.name} $${activeSelection.removal.price}\n`;
+      if (activeSelection.extFull) textOutput += `▪ 全手延長：${activeSelection.extFull.name} $${activeSelection.extFull.price}\n`;
+      appMenuData.extension.forEach(item => {
+        if (item.type === 'counter') {
+          const qty = activeSelection.counters[item.id] || 0;
+          if (qty > 0) textOutput += `▪ 單指加購：${item.name} x${qty}指 ($${qty * item.price})\n`;
+        }
+      });
+      textOutput += `\n💰 預估總計金額：$${sum}`;
+      navigator.clipboard.writeText(textOutput).then(() => {
+        alert("明細已成功複製到剪貼簿，可直接貼上至 LINE 預約！");
+      }).catch(() => alert("複製失敗，請使用手動方式選取文字複製。"));
+    }
+
+    /* =========================================
+       連擊 5 次開啟超級後台管理系統
+       ========================================= */
+    let secretClicks = 0;
+    let secretTimer = null;
+    document.getElementById('store-title').addEventListener('click', () => {
+      secretClicks++;
+      if (secretClicks >= 5) { showAdminPanel(); secretClicks = 0; }
+      clearTimeout(secretTimer);
+      secretTimer = setTimeout(() => { secretClicks = 0; }, 2000);
+    });
+
+    const groupTitles = { basic: "基礎項目", special: "特別項目", mystery: "盲盒價目", care: "護理與卸甲", extension: "延甲服務" };
+    
+    // 後台文案對應的中文標題標籤
+    const textBlockLabels = {
+      actionHint: "價目表最上方提示語 (💡...)",
+      priceRemark: "價目表底部延甲提醒文案",
+      specialQuote: "特別項目引言 (“保證給妳最漂亮...”)",
+      specialBadge: "特別項目吸睛標籤 (✨比進階盲盒...)",
+      specialDesc: "特別項目主打描述 (把手交給我...)",
+      specialFooter: "特別項目結尾小語 (♡物超所值...)",
+      mysteryQuote: "盲盒項目引言 (“可提前許願...”)",
+      mysteryRemark: "盲盒分頁底部備註說明",
+      bookingTitle: "預約分頁主標題",
+      bookingLine: "預約 LINE 帳號 ID",
+      bookingNote: "預約分頁小提示",
+      bookingRulesTitle: "預約規範小區塊標題",
+      bookingRulesContent: "預約規範詳細條款 (支援換行)",
+      bookingTimeContent: "施作時間參考詳細條款 (支援換行)",
+      careWarrantyContent: "保固服務詳細條款 (支援換行)",
+      carePointsContent: "照護重點詳細條款 (支援換行)",
+      careRewardTitle: "老客回饋區塊標題",
+      careRewardContent: "老客回饋詳細活動細則 (支援換行)"
+    };
+
+    function showAdminPanel() {
+      document.getElementById('hidden-admin').style.display = 'block';
+      buildAdminEditorDOM();
+    }
+
+    function hideAdminPanel() { document.getElementById('hidden-admin').style.display = 'none'; }
+
+    function buildAdminEditorDOM() {
+      const root = document.getElementById('admin-editor-root');
+      root.innerHTML = '';
+      
+      // A. 建立服務項目與標籤說明的編輯器
+      Object.keys(appMenuData).forEach(groupKey => {
+        if (groupKey === 'textBlocks') return; // 跳過大段文字
+        let blockHtml = `<div class="admin-group"><h3>${groupTitles[groupKey]}管理</h3>`;
+        appMenuData[groupKey].forEach((item, index) => {
+          blockHtml += `
+            <div class="admin-item-row">
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="adm-name-${groupKey}-${index}" value="${item.name}" style="flex: 2;" placeholder="項目名稱">
+                <input type="number" id="adm-price-${groupKey}-${index}" value="${item.price}" style="width: 80px;" placeholder="價格">
+              </div>
+              <input type="text" id="adm-label-${groupKey}-${index}" value="${item.label || ''}" placeholder="細節微小說明/標籤描述 (可留空)">
+            </div>
+          `;
+        });
+        blockHtml += `</div>`;
+        root.innerHTML += blockHtml;
+      });
+
+      // B. 建立大段固定說明文案的編輯器 (文字區域 Textarea)
+      let textBlockHtml = `<div class="admin-group"><h3>全網頁固定說明文案內容編輯</h3>`;
+      Object.keys(appMenuData.textBlocks).forEach(key => {
+        textBlockHtml += `
+          <div style="margin-bottom: 14px; text-align: left;">
+            <label style="font-size: 13.5px; font-weight: bold; color: var(--bg-milky-yellow); display:block; margin-bottom: 5px;">${textBlockLabels[key] || key}</label>
+            <textarea id="adm-txt-${key}" style="width: 100%; height: 75px; padding: 8px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.2); font-family: inherit; box-sizing: border-box; font-size:14px; background:#fff; color:#000;">${appMenuData.textBlocks[key]}</textarea>
+          </div>
+        `;
+      });
+      textBlockHtml += `</div>`;
+      root.innerHTML += textBlockHtml;
+    }
+
+    function executeAdminSave() {
+      // 儲存項目名稱、價格、細節標籤
+      Object.keys(appMenuData).forEach(groupKey => {
+        if (groupKey === 'textBlocks') return;
+        appMenuData[groupKey].forEach((item, index) => {
+          const nameField = document.getElementById(`adm-name-${groupKey}-${index}`);
+          const priceField = document.getElementById(`adm-price-${groupKey}-${index}`);
+          const labelField = document.getElementById(`adm-label-${groupKey}-${index}`);
+          if (nameField && priceField) {
+            item.name = nameField.value;
+            item.price = parseInt(priceField.value) || 0;
+          }
+          if (labelField) {
+            item.label = labelField.value;
+          }
+        });
+      });
+      
+      // 儲存所有大段說明文案內容
+      Object.keys(appMenuData.textBlocks).forEach(key => {
+        const txtField = document.getElementById(`adm-txt-${key}`);
+        if (txtField) {
+          appMenuData.textBlocks[key] = txtField.value;
+        }
+      });
+
+      localStorage.setItem('evvyNailMenuV5', JSON.stringify(appMenuData));
+      alert("新價格、說明標籤與所有網頁文案已儲存成功！");
+      hideAdminPanel();
+      activeSelection = { basic: null, special: null, mystery: null, removal: null, extFull: null, careToggle: false, counters: { x3: 0, x4: 0 } };
+      refreshView();
+    }
+
+    function executeResetDefault() {
+      if (confirm("確定要將自訂的價格與所有文案重設，恢復成最初的系統預設值嗎？")) {
+        localStorage.removeItem('evvyNailMenuV5');
+        appMenuData = JSON.parse(JSON.stringify(initialConfig));
+        buildAdminEditorDOM();
+      }
+    }
+
+    refreshView();
+  </script>
+</body>
+</html>
